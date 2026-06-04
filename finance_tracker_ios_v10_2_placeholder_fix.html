@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item label {
+            display: block;
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .summary-item .value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .value.masuk { color: #10b981; }
+        .value.keluar { color: #ef4444; }
+        .value.sisa { color: #f59e0b; }
+
+        .input-section {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-masuk {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-masuk:hover {
+            background: #059669;
+        }
+
+        .btn-keluar {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-keluar:hover {
+            background: #dc2626;
+        }
+
+        .btn-reset {
+            background: #e5e7eb;
+            color: #666;
+        }
+
+        .btn-reset:hover {
+            background: #d1d5db;
+        }
+
+        .data-section {
+            padding: 12px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid;
+        }
+
+        .section-title.masuk {
+            color: #10b981;
+            border-color: #10b981;
+        }
+
+        .section-title.keluar {
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-date {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .transaction-desc {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        .transaction-amount.masuk {
+            color: #10b981;
+        }
+
+        .transaction-amount.keluar {
+            color: #ef4444;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .empty {
+            text-align: center;
+            color: #ccc;
+            padding: 15px 10px;
+            font-size: 12px;
+        }
+
+        .export-section {
+            padding: 12px;
+            border-top: 1px solid #eee;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-export {
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-export:hover {
+            opacity: 0.9;
+        }
+
+        .btn-foto {
+            padding: 10px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-foto:hover {
+            opacity: 0.9;
+        }
+
+        .printable {
+            background: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container printable" id="reportArea">
+        <div class="header">
+            <h1>📊 Laporan</h1>
+            <p id="currentDate"></p>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <label>Pemasukan</label>
+                <div class="value masuk" id="totalMasuk">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <label>Pengeluaran</label>
+                <div class="value keluar" id="totalKeluar">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <label>Sisa</label>
+                <div class="value sisa" id="totalSisa">Rp 0</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-row full">
+                <input type="text" id="keterangan" placeholder="Keterangan" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="input-row">
+                <input type="number" id="jumlah" placeholder="Jumlah" min="0">
+                
+            </div>
+            <div class="button-row">
+                <button class="btn-masuk" onclick="tambahTransaksi('masuk')">Masuk</button>
+                <button class="btn-keluar" onclick="tambahTransaksi('keluar')">Keluar</button>
+                <button class="btn-reset" onclick="clearAllData()">Bersihkan Semua</button>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <!-- PEMASUKAN -->
+            <div id="sectionMasuk">
+                <div class="section-title masuk">📈 PEMASUKAN</div>
+                <div id="listMasuk"></div>
+            </div>
+
+            <!-- PENGELUARAN -->
+            <div id="sectionKeluar">
+                <div class="section-title keluar">📉 PENGELUARAN</div>
+                <div id="listKeluar"></div>
+            </div>
+        </div>
+
+        <div class="export-section" style="grid-template-columns:1fr;">
+<button class="btn-export" onclick="saveHarian()">📅 Save Harian</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+<button class="btn-export" onclick="exportBulanan()">📥 Export Bulanan</button>
+<button class="btn-foto" onclick="saveAsImage()">📸 Save Foto</button>
+</div>
+</div>
+    </div>
+
+    <script>
+        let transaksi = JSON.parse(localStorage.getItem('transaksi')) || [];
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function formatDate(date) {
+            const d = new Date(date);
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function updateCurrentDate() {
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        function tambahTransaksi(type) {
+            const keterangan = document.getElementById('keterangan').value.trim();
+            const jumlah = parseInt(document.getElementById('jumlah').value);
+
+            if (!keterangan || !jumlah || jumlah <= 0) {
+                alert('Isi keterangan dan jumlah!');
+                return;
+            }
+
+            transaksi.unshift({
+                id: Date.now(),
+                tanggal: new Date(),
+                keterangan: keterangan,
+                jumlah: jumlah,
+                tipe: type
+            });
+
+            localStorage.setItem('transaksi', JSON.stringify(transaksi));
+            resetForm();
+            render();
+        }
+
+        function deleteTransaksi(id) {
+            transaksi = transaksi.filter(t => t.id !== id);
+            localStorage.setItem('transaksi', JSON.stringify(transaksi));
+            render();
+        }
+
+        function resetForm() {
+document.getElementById('keterangan').value='';
+document.getElementById('jumlah').value='';
+document.getElementById('keterangan').focus();
+}
+
+function clearAllData(){
+if(transaksi.length===0){alert('Belum ada data');return;}
+if(!confirm('Hapus semua data transaksi?')) return;
+transaksi=[];
+localStorage.removeItem('transaksi');
+render();
+}
+
+        function renderSectionMasuk() {
+            const masukList = transaksi.filter(t => t.tipe === 'masuk');
+            const listEl = document.getElementById('listMasuk');
+            
+            if (masukList.length === 0) {
+                listEl.innerHTML = '<div class="empty">-</div>';
+                return;
+            }
+
+            listEl.innerHTML = masukList.map(t => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-desc">${t.keterangan}</div>
+                        <div class="transaction-date">${formatDate(t.tanggal)}</div>
+                    </div>
+                    <div class="transaction-amount masuk">${formatRupiah(t.jumlah)}</div>
+                    <button class="btn-delete" onclick="deleteTransaksi(${t.id})">x</button>
+                </div>
+            `).join('');
+        }
+
+        function renderSectionKeluar() {
+            const keluarList = transaksi.filter(t => t.tipe === 'keluar');
+            const listEl = document.getElementById('listKeluar');
+            
+            if (keluarList.length === 0) {
+                listEl.innerHTML = '<div class="empty">-</div>';
+                return;
+            }
+
+            listEl.innerHTML = keluarList.map(t => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-desc">${t.keterangan}</div>
+                        <div class="transaction-date">${formatDate(t.tanggal)}</div>
+                    </div>
+                    <div class="transaction-amount keluar">${formatRupiah(t.jumlah)}</div>
+                    <button class="btn-delete" onclick="deleteTransaksi(${t.id})">x</button>
+                </div>
+            `).join('');
+        }
+
+        function render() {
+            renderSectionMasuk();
+            renderSectionKeluar();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const masuk = transaksi.reduce((sum, t) => t.tipe === 'masuk' ? sum + t.jumlah : sum, 0);
+            const keluar = transaksi.reduce((sum, t) => t.tipe === 'keluar' ? sum + t.jumlah : sum, 0);
+            const sisa = masuk - keluar;
+
+            document.getElementById('totalMasuk').textContent = formatRupiah(masuk);
+            document.getElementById('totalKeluar').textContent = formatRupiah(keluar);
+            document.getElementById('totalSisa').textContent = formatRupiah(sisa);
+        }
+
+        function exportToCSV() {
+            if (transaksi.length === 0) {
+                alert('Tidak ada data');
+                return;
+            }
+
+            let csv = 'Tanggal,Keterangan,Tipe,Jumlah\n';
+            transaksi.slice().reverse().forEach(t => {
+                csv += `${formatDate(t.tanggal)},"${t.keterangan}",${t.tipe},${t.jumlah}\n`;
+            });
+
+            const masuk = transaksi.reduce((sum, t) => t.tipe === 'masuk' ? sum + t.jumlah : sum, 0);
+            const keluar = transaksi.reduce((sum, t) => t.tipe === 'keluar' ? sum + t.jumlah : sum, 0);
+            const sisa = masuk - keluar;
+
+            csv += `\nRingkasan\nTotal Pemasukan,${masuk}\nTotal Pengeluaran,${keluar}\nSisa,${sisa}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `laporan_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+        }
+
+        
+function saveAsImage() {
+if(transaksi.length===0){alert('Tidak ada data untuk difoto');return;}
+
+const reportArea=document.getElementById('reportArea');
+const clone=reportArea.cloneNode(true);
+
+clone.querySelector('.input-section')?.remove();
+clone.querySelector('.export-section')?.remove();
+
+clone.style.position='absolute';
+clone.style.left='-99999px';
+
+document.body.appendChild(clone);
+
+html2canvas(clone,{backgroundColor:'#fff',scale:2,useCORS:true}).then(canvas=>{
+
+document.body.removeChild(clone);
+
+const img=canvas.toDataURL('image/jpeg',0.95);
+
+const tab=window.open('','_blank');
+
+tab.document.write(`
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#fff}
+img{width:100%;display:block}
+.bottom{padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #ddd}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:#ef4444;color:white;font-size:16px}
+</style>
+</head>
+<body>
+
+<img src="${img}">
+
+<div class="bottom">
+<button onclick="window.close()">✖ Tutup Preview</button>
+</div>
+
+</body>
+</html>
+`);
+tab.document.close();
+
+});
+}
+
+// Init
+        updateCurrentDate();
+        render();
+        document.getElementById('keterangan').focus();
+    </script>
+</body>
+</html>
